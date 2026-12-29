@@ -4,31 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>SANKRANTI</title>
+
+  <!-- Native iPhone Home Screen App Settings -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SANKRANTI">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh;
       position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none;
-      background: var(--tg-theme-bg-color, #0f172a);
+      background: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      html, body { background: #0b101b; }
     }
     iframe {
       border: 0; width: 100%; height: 100%; height: 100dvh; display: block;
     }
     .blocked {
       font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      text-align: center; padding: 56px 24px;
-      color: var(--tg-theme-text-color, #e5e7eb);
+      text-align: center; padding: 56px 24px; color: #374151;
     }
-    .blocked p { color: var(--tg-theme-hint-color, #9ca3af); line-height: 1.5; }
+    @media (prefers-color-scheme: dark) {
+      .blocked { color: #e5e7eb; }
+    }
+    .blocked p { color: #6b7280; line-height: 1.5; }
   </style>
 </head>
 <body>
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
+    const tgInitData = tg && tg.initData ? tg.initData : '';
+    if (tg && tgInitData) {
       tg.ready();
       tg.expand();
-      // Prevents iOS swipe-down gesture from colliding with scrolling up
       if (typeof tg.disableVerticalSwipes === 'function') {
         tg.disableVerticalSwipes();
       }
@@ -36,19 +49,19 @@
 
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxIx5OZW8ArIFmNainATxzwOI5mocckcB5UjFmdJ8kfjh1p08JCWPnV0BjVIwUoCEg/exec';
     const key = new URLSearchParams(window.location.search).get('k') || '';
-    const tgInitData = tg && tg.initData ? tg.initData : '';
-    const colorScheme = tg && tg.colorScheme ? tg.colorScheme : 'light';
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const colorScheme = (tg && tgInitData && tg.colorScheme) ? tg.colorScheme : (prefersDark ? 'dark' : 'light');
 
-    if (!key || !tgInitData) {
+    if (!key) {
       document.body.innerHTML =
         '<div class="blocked"><h2>🔒 SANKRANTI</h2>' +
-        '<p>Private Workspace.<br>Please open this app using the <b>Tasks</b> button inside <b>SANKRANTI</b> on Telegram.</p></div>';
+        '<p>Private Workspace.<br>Please open this app using your private <b>SANKRANTI</b> shortcut or Telegram button.</p></div>';
     } else {
       const frame = document.createElement('iframe');
       frame.src =
         SCRIPT_URL +
         '?k=' + encodeURIComponent(key) +
-        '&tg=' + encodeURIComponent(tgInitData) +
+        (tgInitData ? '&tg=' + encodeURIComponent(tgInitData) : '') +
         '&cs=' + encodeURIComponent(colorScheme);
       frame.allow = 'clipboard-write';
       document.body.appendChild(frame);
